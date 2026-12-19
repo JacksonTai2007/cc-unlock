@@ -1,0 +1,13 @@
+{
+  "name": "cc-unlock-workstation",
+  "version": "4.0.0-stable",
+  "private": true,
+  "description": "cc-unlock · AI逆向工作台",
+  "main": "electron/main.cjs",
+  "dependencies": {
+    "lucide-react": "^1.45.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "author": "JacksonTai2007"
+}

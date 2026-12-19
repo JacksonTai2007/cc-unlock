@@ -1,0 +1,16 @@
+{
+  "name": "cc-unlock-workstation-source",
+  "version": "4.0.0-stable",
+  "private": true,
+  "description": "cc-unlock AI逆向工作台：sec-forge 工作流",
+  "scripts": {
+    "build": "node brand-source/repack.cjs",
+    "package:local": "python brand-source/package-local.py",
+    "test:core": "node brand-source/test-core.cjs",
+    "test:workflow": "node brand-source/test-workflow.cjs",
+    "test:evidence": "python brand-source/test-evidence.py",
+    "test:ui": "node brand-source/test-ui.cjs",
+    "test": "npm run test:core && npm run test:workflow && npm run test:evidence"
+  },
+  "author": "JacksonTai2007"
+}

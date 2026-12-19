@@ -1,0 +1,35 @@
+const fs=require('node:fs');
+const path=require('node:path');
+const assert=require('node:assert/strict');
+const {spawnSync}=require('node:child_process');
+const root=path.dirname(__dirname);
+const dir=fs.mkdtempSync(path.join(root,'test-output/antigravity-deploy-'));
+const home=path.join(dir,'.gemini');
+const rules=path.join(home,'GEMINI.md');
+const prompt=path.join(dir,'prompt.md');
+const bundle=path.join(dir,'bundle');
+fs.mkdirSync(path.join(bundle,'sec-forge'),{recursive:true});
+fs.writeFileSync(path.join(bundle,'bundle.json'),JSON.stringify({schema:1,controller:'sec-forge',skills:['sec-forge']}));
+fs.writeFileSync(path.join(bundle,'sec-forge/SKILL.md'),'---\nname: sec-forge\ndescription: fixture\n---\n');
+fs.mkdirSync(home,{recursive:true});
+const personal='# 我的精简版\nKeep my instructions exactly.\n';
+fs.writeFileSync(rules,personal);fs.writeFileSync(prompt,'# Fixture reference only\nFollow the current task.\n');
+const script=path.join(root,'resources/install-antigravity.ps1');
+function run(extra=[]) {
+  const p=spawnSync('powershell.exe',['-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',script,'-GeminiHome',home,'-SourcePrompt',prompt,'-SkillsSource',bundle,...extra],{encoding:'utf8',windowsHide:true});
+  assert.equal(p.status,0,p.stdout+p.stderr);
+}
+run();
+assert(fs.readFileSync(rules,'utf8').startsWith(personal.trimEnd()));
+assert.equal(fs.readFileSync(path.join(home,'antigravity/cc-unlock/prompt.md'),'utf8'),fs.readFileSync(prompt,'utf8'));
+assert(fs.existsSync(path.join(home,'antigravity/skills/sec-forge/SKILL.md')));
+const first=fs.readFileSync(rules,'utf8');run();assert.equal(fs.readFileSync(rules,'utf8'),first);
+fs.appendFileSync(rules,'\nUser addition after deployment.\n');
+run(['-Uninstall']);
+const restored=fs.readFileSync(rules,'utf8');
+assert(restored.includes(personal.trimEnd())&&restored.includes('User addition after deployment.'));
+assert(!restored.includes('CC-UNLOCK-ANTIGRAVITY'));
+assert(!fs.existsSync(path.join(home,'antigravity/skills/sec-forge/SKILL.md')));
+const report={execution:'completed',verdict:'passed',fixture:dir,checks:['native rule reference','exact prompt content preserved','native skill folder','idempotent update','user additions preserved on uninstall'],realClientModified:false,modelRequests:0};
+fs.writeFileSync(path.join(root,'test-output/antigravity-deploy-test.json'),JSON.stringify(report,null,2));
+console.log(JSON.stringify(report));

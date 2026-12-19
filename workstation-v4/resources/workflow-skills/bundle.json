@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "controller": "sec-forge",
+  "revision": "2026-12-16",
+  "skills": [
+    "sec-forge"
+  ],
+  "source": "sec-forge with integrated offline tooling",
+  "excluded": [
+    "artifacts",
+    "node_modules",
+    ".git",
+    "__pycache__"
+  ],
+  "legacyControllersAutoInstalled": false,
+  "capabilities": [
+    "平台工作流与专项知识库",
+    "工具可用性定位",
+    "证据分页与本地检索",
+    "路径、编码和退出状态诊断"
+  ]
+}
